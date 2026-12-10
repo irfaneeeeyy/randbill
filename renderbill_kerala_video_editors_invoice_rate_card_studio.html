@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RenderBill — Kerala Video Editors Invoice & Rate Card Studio</title>
+    <!-- Custom Geometric RB Monogram Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='rbGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237C3AED'/%3E%3Cstop offset='100%25' stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23rbGrad)'/%3E%3Cpath d='M16 18h14c5 0 8 3 8 7.5 0 3.5-2.1 6-5.2 6.9L38 46h-6.5l-4.5-12.5H22V46h-6V18zm6 5v6.5h7c2 0 3.2-1.2 3.2-3.25S31 23 29 23h-7zm19-5h11c4.5 0 7.5 2.4 7.5 6.2 0 2.7-1.5 4.7-3.9 5.5 2.9.8 4.7 3 4.7 6.1 0 4.3-3.4 7.2-8.5 7.2H41V18zm5.5 4.8v5h4.8c1.7 0 2.8-.9 2.8-2.5s-1.1-2.5-2.8-2.5h-4.8zm0 9.4v5.8h5.3c2 0 3.2-1 3.2-2.9s-1.2-2.9-3.2-2.9h-5.3z' fill='%23ffffff'/%3E%3C/svg%3E">
+
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        studioBlack: '#121215',
+                        studioCard: '#18181D',
+                        studioElevated: '#202027',
+                        studioBorder: '#27272F',
+                        brandOrange: '#7C3AED',
+                        brandOrangeHover: '#8B5CF6',
+                        studioCyan: '#06B6D4',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- QRCode.js & html2canvas for Real UPI QR and PNG Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --accent-color: #7C3AED;
+            --secondary-cyan: #06B6D4;
+        }
+
+        /* Subtle NLE Timeline Grid Background */
+        body {
+            background-color: #121215;
+            background-image:
+                linear-gradient(to right, rgba(39, 39, 47, 0.24) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(39, 39, 47, 0.24) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        /* Custom sleek scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121215;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272F;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+
+        /* Subtle NLE studio glass panel */
+        .glass-panel {
+            background: rgba(24, 24, 29, 0.92);
+            backdrop-filter: blur(14px);
+            border: 1px solid #27272F;
+        }
+
+        /* Smooth accordion transition */
+        .accordion-content {
+            transition: all 0.22s ease;
+        }
+
+        /* Print Styles: Clean single-document A4 print */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 9mm;
+            }
+            body {
+                background-color: #FFFFFF !important;
+                background-image: none !important;
+                color: #121215 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #workspace-grid {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            #preview-column {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #a4-document {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-studioBlack text-[#F4F4F5] font-sans antialiased selection:bg-brandOrange selection:text-white min-h-screen flex flex-col">
+
+    <!-- Global Announcement Banner (Controlled via Admin Panel) -->
+    <div id="global-announcement-bar" class="no-print hidden bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#0891B2] text-white px-4 py-2 text-xs font-semibold border-b border-white/10">
+        <div class="max-w-[1400px] mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 mx-auto text-center">
+                <span class="px-1.5 py-0.5 rounded bg-studioBlack text-[#22D3EE] font-mono text-[10px] font-extrabold uppercase border border-[#06B6D4]/40">Update</span>
+                <span id="announcement-bar-text">New Malayalam SFX & Title Pack v2 is now available for Kerala editors!</span>
+                <a id="announcement-bar-link" href="https://instagram.com/raw.cutting" target="_blank" rel="noopener noreferrer" class="underline font-extrabold text-[#22D3EE] hover:opacity-80 ml-1">Check it out &rarr;</a>
+            </div>
+            <button type="button" onclick="dismissAnnouncementTemporarily()" aria-label="Dismiss announcement" class="p-1 rounded-lg hover:bg-black/20 transition shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="no-print sticky top-0 z-40 glass-panel border-b border-studioBorder px-4 sm:px-6 py-3">
+        <div class="max-w-[1400px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Identity + Custom RB Monogram Logo -->
+            <div class="flex items-center gap-3">
+                <div id="top-brand-badge" class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#06B6D4] p-[1.5px] shadow-lg shadow-[#7C3AED]/25 shrink-0">
+                    <div class="w-full h-full rounded-[10.5px] bg-[#121215]/90 flex items-center justify-center relative overflow-hidden">
+                        <!-- Geometric NLE Timeline-Inspired RB Monogram SVG -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+                            <defs>
+                                <linearGradient id="rbLogoStroke" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#A78BFA"/>
+                                    <stop offset="50%" stop-color="#7C3AED"/>
+                                    <stop offset="100%" stop-color="#22D3EE"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Sharp Frame Corners -->
+                            <path d="M4 9V4H9M27 4H32V9M32 27V32H27M9 32H4V27" stroke="url(#rbLogoStroke)" stroke-width="1.6" stroke-linecap="square" opacity="0.65"/>
+                            <!-- Geometric R -->
+                            <path d="M8.5 11H14.2C16.6 11 18.1 12.3 18.1 14.4C18.1 16.1 17 17.3 15.4 17.7L18.4 25H15.3L12.7 18.1H11.2V25H8.5V11ZM11.2 13.3V16H13.9C14.9 16 15.5 15.4 15.5 14.65C15.5 13.9 14.9 13.3 13.9 13.3H11.2Z" fill="#F4F4F5"/>
+                            <!-- Geometric B with Cyan Playhead Bar -->
+                            <path d="M20.2 11H25.4C27.5 11 28.9 12.1 28.9 13.9C28.9 15.2 28.1 16.1 26.9 16.5C28.3 16.9 29.2 18 29.2 19.5C29.2 21.6 27.6 23 25.1 23H20.2V11ZM22.8 13.1V15.6H25C25.8 15.6 26.3 15.1 26.3 14.35C26.3 13.6 25.8 13.1 25 13.1H22.8ZM22.8 17.6V20.9H25.2C26.1 20.9 26.6 20.3 26.6 19.25C26.6 18.2 26.1 17.6 25.2 17.6H22.8Z" fill="#22D3EE"/>
+                            <!-- Timeline Accent Bar -->
+                            <rect x="20.2" y="24.2" width="9" height="1.8" rx="0.9" fill="url(#rbLogoStroke)"/>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-display font-extrabold text-lg tracking-tight text-[#F4F4F5]">Render<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#A78BFA] to-[#22D3EE]">Bill</span></span>
+                        <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#06B6D4]/15 text-[#22D3EE] border border-[#06B6D4]/35 font-semibold flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#22D3EE] animate-pulse"></span>
+                            RENDERBILL STUDIO • 24FPS
+                        </span>
+                    </div>
+                    <p class="text-[10px] font-mono text-[#71717A] hidden sm:block">INVOICE &amp; RATE CARD ENGINE FOR VIDEO EDITORS</p>
+                </div>
+            </div>
+
+            <!-- Primary Mode Switcher: Invoice Builder | Rate Card Mode | Saved History | Admin -->
+            <nav aria-label="Primary Workspace Modes" class="bg-studioBlack/95 p-1 rounded-xl border border-studioBorder flex flex-wrap items-center gap-1">
+                <button id="nav-invoice" onclick="switchTopMode('invoice')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brandOrange text-white shadow-sm shadow-brandOrange/30">
+                    Invoice Builder
+                </button>
+                <button id="nav-ratecard" onclick="switchTopMode('ratecard')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#A1A1AA] hover:text-[#F4F4F5]">
+                    Rate Card Mode
+                </button>
+                <button id="nav-history" onclick="switchTopMode('history')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#A1A1AA] hover:text-[#F4F4F5] flex items-center gap-1.5">
+                    <span>Saved History</span>
+                    <span id="history-count-pill" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-[#06B6D4]/15 text-[#22D3EE] border border-[#06B6D4]/30">0</span>
+                </button>
+                <button id="nav-admin" onclick="openAdminGate()" class="px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#22D3EE] hover:bg-[#06B6D4]/15 border border-[#06B6D4]/35 flex items-center gap-1.5 ml-0.5">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                    <span>Admin</span>
+                </button>
+            </nav>
+
+            <!-- Quick Profile Preset Button -->
+            <div class="hidden xl:flex items-center gap-2">
+                <button onclick="applyIrfanRawCuttingPreset()" class="px-3 py-1.5 rounded-xl bg-studioElevated hover:bg-white/10 border border-studioBorder text-xs font-medium text-[#F4F4F5] transition flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#06B6D4]"></span>
+                    Load Irfan / raw.cutting Preset
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile View Switcher (Builder vs A4 Preview) when in Invoice/Rate Card mode -->
+        <div id="mobile-subbar" class="lg:hidden mt-2.5 pt-2.5 border-t border-studioBorder flex items-center justify-between gap-2">
+            <div class="grid grid-cols-2 gap-1 bg-studioBlack p-1 rounded-xl border border-studioBorder flex-1">
+                <button id="mob-btn-controls" onclick="setMobileView('controls')" class="py-1.5 rounded-lg text-xs font-semibold bg-studioElevated text-[#F4F4F5]">
+                    Studio Controls
+                </button>
+                <button id="mob-btn-preview" onclick="setMobileView('preview')" class="py-1.5 rounded-lg text-xs font-semibold text-[#A1A1AA]">
+                    Live A4 Preview
+                </button>
+            </div>
+            <button onclick="saveInvoiceToHistory()" class="px-3 py-2 rounded-xl bg-studioElevated border border-studioBorder text-xs font-semibold text-[#22D3EE]">
+                Save
+            </button>
+            <button onclick="exportPrintPDF()" class="px-3 py-2 rounded-xl bg-brandOrange text-white text-xs font-bold">
+                PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE CONTAINER -->
+    <main id="workspace-grid" class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- VIEW 1 & 2: EDITOR + RATE CARD SPLIT WORKSPACE -->
+        <div id="builder-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT COLUMN: Collapsible Studio Controls -->
+            <aside id="controls-column" class="no-print lg:col-span-5 space-y-4">
+
+                <!-- ACCORDION 1: Editor Brand & Profile -->
+                <div class="glass-panel rounded-2xl overflow-hidden">
+                    <button type="button" onclick="toggleAccordion('acc-profile')" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-brandOrange"></span>
+                            <div>
+                                <h2 class="font-display font-bold text-sm text-white">Editor Brand & Profile</h2>
+                                <p class="text-[11px] text-neutral-400">Identity, logo upload, UPI ID & accent color</p>
+                            </div>
+                        </div>
+                        <svg id="icon-acc-profile" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-neutral-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+
+                    <div id="acc-profile" class="accordion-content px-5 pb-5 pt-1 space-y-4 border-t border-studioBorder/60">
+                        <div class="flex items-center justify-between gap-2 pt-2">
+                            <span class="text-[11px] text-[#71717A]">Auto-saves to RenderBill Storage</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="applyIrfanRawCuttingPreset()" class="px-2.5 py-1 rounded-lg bg-[#06B6D4]/15 hover:bg-[#06B6D4]/25 text-[#22D3EE] text-[11px] font-semibold border border-[#06B6D4]/30 transition">
+                                    Irfan / raw.cutting
+                                </button>
+                                <button type="button" onclick="resetStudioDefaults()" class="px-2.5 py-1 rounded-lg bg-studioElevated hover:bg-white/10 text-[#A1A1AA] text-[11px] font-medium transition">
+                                    Reset All
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Logo Upload + Preview + Remove -->
+                        <div class="bg-studioBlack/80 border border-studioBorder rounded-xl p-3.5 flex items-center gap-4">
+                            <div id="logo-thumb-box" class="w-14 h-14 rounded-xl bg-studioElevated border border-studioBorder flex items-center justify-center overflow-hidden shrink-0">
+                                <img id="logo-thumb-img" src="" alt="Logo Preview" class="hidden w-full h-full object-contain">
+                                <span id="logo-thumb-fallback" class="font-display font-extrabold text-xs text-[#22D3EE]">RB</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <label class="block text-xs font-semibold text-[#F4F4F5] mb-1">Studio Logo (PNG / JPG / SVG)</label>
+                                <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="saveInvoiceToHistory()" class="px-3 py-2 rounded-xl bg-studioElevated hover:bg-white/10 border border-studioBorder text-xs font-semibold text-[#F4F4F5] transition flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[#22D3EE]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                                Save
+                            </button>
+
+                            <button type="button" onclick="copyWhatsAppSummary()" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                WhatsApp Text
+                            </button>
+
+                            <button type="button" onclick="exportDocumentPNG()" id="btn-export-png" class="px-3 py-2 rounded-xl bg-studioElevated hover:bg-white/10 border border-studioBorder text-xs font-semibold text-[#F4F4F5] transition flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[#A78BFA]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                                Download PNG
+                            </button>
+
+                            <button type="button" onclick="exportPrintPDF()" class="px-3.5 py-2 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white text-xs font-extrabold shadow-lg shadow-brandOrange/25 transition flex items-center gap-1.5">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                                Print / PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- A4 PAPER PREVIEW CONTAINER (Crisp White Studio Invoice Sheet) -->
+                    <div id="a4-document" class="bg-white text-[#121215] rounded-2xl shadow-2xl border border-neutral-200 overflow-hidden relative">
+                        <!-- Top Dynamic Violet-to-Cyan Gradient Accent Strip -->
+                        <div id="doc-top-bar" class="h-2.5 w-full bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#06B6D4]"></div>
+
+                        <div class="p-6 sm:p-10 space-y-7">
+                            <!-- Document Header: Editor Brand Left, Document Type & Status Right -->
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-neutral-200">
+                                <div class="flex items-start gap-4">
+                                    <!-- Logo or Monogram -->
+                                    <div id="doc-logo-wrapper" class="w-16 h-16 rounded-2xl bg-[#121215] text-white flex items-center justify-center overflow-hidden shrink-0 shadow-md border border-[#7C3AED]/30">
+                                        <img id="doc-logo-img" src="" alt="Studio Logo" class="hidden w-full h-full object-contain p-1 bg-white">
+                                        <span id="doc-logo-monogram" class="font-display font-extrabold text-lg tracking-tight text-[#22D3EE]">RB</span>
+                                    </div>
+
+                                    <div>
+                                        <h1 id="doc-editor-name" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-[#121215]">MHD IRFAN</h1>
+                                        <p id="doc-brand-handle" class="text-xs font-mono font-bold uppercase tracking-wider mt-0.5 text-[#7C3AED]">@raw.cutting • RenderBill Studio</p>
+                                        <div class="mt-2 text-xs text-neutral-600 space-y-0.5">
+                                            <p id="doc-editor-phone">+91 98470 00000</p>
+                                            <p id="doc-editor-email">irfan@rawcutting.in</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="sm:text-right flex flex-col sm:items-end justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <span id="doc-type-label" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-[#121215]">INVOICE</span>
+                                    </div>
+
+                                    <!-- Status Pill (Invoice Mode) -->
+                                    <div id="doc-status-wrapper" class="mt-2">
+                                        <span id="doc-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-extrabold tracking-wider uppercase bg-red-100 text-red-700 border border-red-200">
+                                            UNPAID
+                                        </span>
+                                    </div>
+
+                                    <div id="doc-meta-numbers" class="mt-3 text-xs text-neutral-600 font-mono space-y-0.5">
+                                        <p><span class="text-neutral-400">NO:</span> <strong id="doc-invoice-no" class="text-[#121215]">RB-2026-001</strong></p>
+                                        <p><span class="text-neutral-400">DATE:</span> <span id="doc-issue-date" class="text-[#121215]">—</span></p>
+                                        <p><span class="text-neutral-400">DUE:</span> <span id="doc-due-date" class="text-[#121215]">—</span></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Client Info Banner (Invoice Mode) OR Rate Card Intro (Rate Card Mode) -->
+                            <div id="doc-client-section" class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-[#F8F8FA] rounded-2xl p-4 sm:p-5 border border-neutral-200/80">
+                                <div>
+                                    <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-neutral-400">Billed To</span>
+                                    <h3 id="doc-client-name" class="font-display font-bold text-base text-[#121215] mt-1">Client Name</h3>
+                                    <p id="doc-client-brand" class="text-xs text-neutral-600 mt-0.5">Channel / Brand Name</p>
+                                </div>
+                                <div class="sm:text-right flex flex-col sm:items-end justify-center">
+                                    <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-neutral-400">Balance Due (INR)</span>
+                                    <p id="doc-hero-balance" class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight mt-0.5 text-[#7C3AED]">₹0</p>
+                                </div>
+                            </div>
+
+                            <div id="doc-ratecard-banner" class="hidden bg-[#121215] text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-4 border-[#7C3AED]">
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-widest text-[#22D3EE] font-bold">Official Editing Packages • RenderBill</span>
+                                    <h3 id="doc-rc-subtitle" class="font-display font-bold text-base sm:text-lg text-white mt-0.5">Standard Freelance Video Editing Packages &amp; Turnaround (INR)</h3>
+                                </div>
+                                <span class="text-xs font-mono text-neutral-300 bg-white/10 px-3 py-1.5 rounded-xl shrink-0 border border-white/10">50% Advance to Book Slot</span>
+                            </div>
+
+                            <!-- Line Items Table -->
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b-2 border-[#121215] text-[11px] font-mono font-bold uppercase tracking-wider text-neutral-500">
+                                            <th class="py-3 pr-3">Deliverable &amp; Scope</th>
+                                            <th id="th-qty-turnaround" class="py-3 px-2 text-center w-24">Qty</th>
+                                            <th id="th-rate-col" class="py-3 px-2 text-right w-28">Rate (₹)</th>
+                                            <th id="th-amount-col" class="py-3 pl-2 text-right w-32">Amount (₹)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="doc-items-tbody" class="divide-y divide-neutral-200 text-sm">
+                                        <!-- Rendered via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Bottom Split: Payment & UPI QR Left | Financial Summary Right -->
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 pt-2 items-start">
+                                <!-- Payment & Dynamic UPI QR Box -->
+                                <div class="sm:col-span-7 bg-[#F8F8FA] rounded-2xl p-4 border border-neutral-200 flex items-center gap-4">
+                                    <div id="upi-qr-box" class="w-24 h-24 rounded-xl bg-white p-1.5 border border-neutral-200 shadow-sm flex items-center justify-center shrink-0">
+                                        <!-- QRCode.js injects canvas/img here -->
+                                    </div>
+                                    <div class="min-w-0 flex-1 space-y-1">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full bg-[#06B6D4]"></span>
+                                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#121215]">Scan &amp; Pay via UPI</span>
+                                        </div>
+                                        <p id="doc-upi-id-text" class="text-xs font-mono font-bold text-[#7C3AED] truncate">irfan.rawcutting@okaxis</p>
+                                        <p id="doc-qr-amount-note" class="text-[11px] text-neutral-500 leading-snug">
+                                            Supports GPay, PhonePe, Paytm &amp; BHIM. Auto-encodes payable amount.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- Financial Totals (Invoice Mode) -->
+                                <div id="doc-totals-box" class="sm:col-span-5 space-y-2 text-sm">
+                                    <div class="flex justify-between text-neutral-600">
+                                        <span>Subtotal</span>
+                                        <span id="doc-subtotal" class="font-mono font-semibold text-[#121215]">₹0</span>
+                                    </div>
+                                    <div id="doc-discount-row" class="hidden flex justify-between text-emerald-700">
+                                        <span>Discount</span>
+                                        <span id="doc-discount-val" class="font-mono font-semibold">- ₹0</span>
+                                    </div>
+                                    <div id="doc-gst-row" class="hidden flex justify-between text-neutral-600">
+                                        <span id="doc-gst-label">GST (18%)</span>
+                                        <span id="doc-gst-val" class="font-mono font-semibold text-[#121215]">+ ₹0</span>
+                                    </div>
+                                    <div class="flex justify-between pt-2 border-t border-neutral-200 font-bold text-[#121215]">
+                                        <span>Grand Total</span>
+                                        <span id="doc-grand-total" class="font-mono">₹0</span>
+                                    </div>
+                                    <div id="doc-advance-row" class="flex justify-between text-neutral-600">
+                                        <span>Advance Paid</span>
+                                        <span id="doc-advance-val" class="font-mono font-semibold text-emerald-700">- ₹0</span>
+                                    </div>
+                                    <div class="flex justify-between items-center pt-2.5 border-t-2 border-[#121215]">
+                                        <span class="font-display font-extrabold text-sm uppercase tracking-wide text-[#121215]">Balance Due</span>
+                                        <span id="doc-balance-due" class="font-display font-extrabold text-xl text-[#7C3AED]">₹0</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Terms, Revision Policy & Creator Stamp -->
+                            <div class="pt-5 border-t border-neutral-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                                <div class="space-y-1 max-w-md">
+                                    <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-neutral-400">Terms &amp; Revision Policy</span>
+                                    <p id="doc-terms-text" class="text-xs text-neutral-600 whitespace-pre-line leading-relaxed">
+                                        • 50% advance required to confirm edit slot.
+                                        • 2 Free Revisions included; extra revisions billed hourly.
+                                        • Raw project files not included unless requested.
+                                    </p>
+                                </div>
+
+                                <div class="sm:text-right shrink-0">
+                                    <div class="inline-block border-t border-neutral-400 pt-1.5 px-3">
+                                        <p id="doc-signature-name" class="font-display font-bold text-xs text-[#121215]">MHD IRFAN</p>
+                                        <p class="text-[10px] font-mono text-neutral-400 uppercase">Authorized Freelance Editor</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Subtle RenderBill Studio Credit Line inside Exported Document -->
+                            <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-[10px] font-mono text-neutral-400">
+                                <span>Generated via RenderBill Studio</span>
+                                <span id="doc-creator-credit-line">Crafted by MHD IRFAN • @raw.cutting</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- VIEW 3: SAVED INVOICE HISTORY WORKSPACE -->
+            <section id="history-workspace" class="hidden space-y-5">
+                <div class="glass-panel rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-display font-extrabold text-xl text-[#F4F4F5]">Saved Invoices &amp; Rate Cards</h2>
+                        <p class="text-xs text-[#A1A1AA] mt-1">Stored locally in your browser via RenderBill Storage. Re-open to edit, update status, or download again.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="clearAllHistory()" class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-xs font-semibold text-red-300 transition">
+                            Clear All History
+                        </button>
+                        <button type="button" onclick="switchTopMode('invoice')" class="px-4 py-2 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white text-xs font-extrabold transition shadow-lg shadow-brandOrange/20">
+                            + New Invoice
+                        </button>
+                    </div>
+                </div>
+
+                <div id="history-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- DEDICATED "ABOUT THE CREATOR" SECTION (Above Footer) -->
+        <section id="creator-section" class="no-print max-w-[1400px] w-full mx-auto px-4 sm:px-6 pb-8 pt-2">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-[#7C3AED]/30 bg-gradient-to-br from-[#18181D] via-[#121215] to-[#1A1625] relative overflow-hidden">
+                <!-- Ambient Violet & Cyan Glows -->
+                <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-[#7C3AED]/15 blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-20 -bottom-20 w-64 h-64 rounded-full bg-[#06B6D4]/10 blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <!-- Left: Monogram Badge & Creator Bio -->
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                        <!-- Custom MI / RC Studio Monogram Badge -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#7C3AED] via-[#6D28D9] to-[#06B6D4] p-[1.5px] shadow-xl shadow-[#7C3AED]/20 shrink-0">
+                            <div class="w-full h-full rounded-[14.5px] bg-[#121215] flex flex-col items-center justify-center">
+                                <span id="creator-badge-initials" class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white">MI</span>
+                                <span class="text-[9px] font-mono uppercase tracking-widest text-[#22D3EE] font-bold">RB • RC</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 max-w-2xl">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-[#7C3AED]/20 border border-[#7C3AED]/40 text-[#A78BFA] font-mono text-[10px] font-bold uppercase tracking-wider">
+                                    About the Creator
+                                </span>
+                                <span class="text-xs font-mono text-[#22D3EE]">• RenderBill Studio</span>
+                            </div>
+                            <h2 id="creator-section-heading" class="font-display font-extrabold text-xl sm:text-2xl text-[#F4F4F5] tracking-tight">
+                                Created by MHD IRFAN
+                            </h2>
+                            <p id="creator-section-role" class="text-xs sm:text-sm font-semibold text-[#A78BFA]">
+                                Freelance Graphic Designer &amp; Video Editor • Kerala
+                            </p>
+                            <p id="creator-section-bio" class="text-xs sm:text-sm text-[#A1A1AA] leading-relaxed pt-0.5">
+                                Designed and built RenderBill exclusively for Kerala's freelance video editing community to send fast, transparent invoices, rate cards, and instant UPI payment links. Follow <strong class="text-[#F4F4F5]">@raw.cutting</strong> for editing breakdowns, SFX packs, and visual design.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Portfolio & Social Action Buttons -->
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-3 shrink-0">
+                        <a id="creator-btn-instagram" href="https://instagram.com/raw.cutting" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-studioElevated hover:bg-white/10 border border-studioBorder text-xs font-bold text-[#F4F4F5] transition flex items-center gap-2">
+                            <i data-lucide="instagram" class="w-4 h-4 text-[#22D3EE]"></i>
+                            <span id="creator-ig-label">@raw.cutting</span>
+                        </a>
+                        <a id="creator-btn-behance" href="https://www.behance.net" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-studioElevated hover:bg-white/10 border border-studioBorder text-xs font-bold text-[#F4F4F5] transition flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-[#A78BFA]"></i>
+                            <span>Behance</span>
+                        </a>
+                        <a id="creator-btn-hire" href="https://instagram.com/raw.cutting" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white text-xs font-extrabold shadow-lg shadow-brandOrange/25 transition flex items-center gap-2">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span>Hire / Collaborate</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="no-print border-t border-studioBorder bg-[#0E0E11] px-4 sm:px-6 py-5 mt-auto">
+            <div class="max-w-[1400px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#71717A]">
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-[#F4F4F5]">RenderBill Studio</span>
+                    <span>•</span>
+                    <span>Built for Kerala Video Editors</span>
+                </div>
+                <div id="footer-tap-target" onclick="handleFooterSecretTap()" class="cursor-pointer select-none text-center sm:text-right">
+                    <span id="footer-credit-text" class="text-[#A1A1AA]">Crafted by <strong class="text-[#F4F4F5]">MHD IRFAN</strong> • <span class="text-[#22D3EE] font-mono">@raw.cutting</span></span>
+                </div>
+            </div>
+        </footer>
+
+        <!-- ADMIN PIN GATE MODAL -->
+        <div id="admin-pin-modal" class="no-print hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+            <div class="glass-panel rounded-3xl max-w-sm w-full p-6 border border-[#7C3AED]/40 shadow-2xl space-y-5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-[#7C3AED]/20 border border-[#7C3AED]/40 flex items-center justify-center text-[#A78BFA]">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-extrabold text-base text-[#F4F4F5]">RenderBill Admin Gate</h3>
+                            <p class="text-[11px] text-[#A1A1AA]">Enter 4-digit creator PIN</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeAdminPinModal()" class="p-1.5 rounded-lg hover:bg-white/10 text-[#A1A1AA]">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="submitAdminPin(event)" class="space-y-4">
+                    <div>
+                        <input type="password" id="admin-pin-input" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.6em] font-mono font-bold text-xl bg-studioBlack border border-studioBorder focus:border-brandOrange rounded-2xl py-3 text-[#F4F4F5] outline-none">
+                        <p id="admin-pin-error" class="hidden text-xs text-red-400 mt-2 text-center">Incorrect PIN. Try again (Default: 2026).</p>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white text-xs font-extrabold shadow-lg shadow-brandOrange/25 transition">
+                        Unlock Studio Admin
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- FULL ADMIN DASHBOARD DRAWER / MODAL -->
+        <div id="admin-dashboard-modal" class="no-print hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md overflow-y-auto p-4 sm:p-6">
+            <div class="max-w-4xl mx-auto glass-panel rounded-3xl border border-[#7C3AED]/40 shadow-2xl overflow-hidden my-4">
+                <!-- Admin Header -->
+                <div class="px-6 py-4 bg-[#18181D] border-b border-studioBorder flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#06B6D4] text-white flex items-center justify-center font-display font-extrabold text-xs">
+                            RB
+                        </div>
+                        <div>
+                            <h2 class="font-display font-extrabold text-base sm:text-lg text-[#F4F4F5]">RenderBill Studio Admin</h2>
+                            <p class="text-[11px] font-mono text-[#22D3EE]">Manage Creator Details, Banner, Kerala Presets &amp; Security PIN</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="saveAdminSettings()" class="px-4 py-2 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white text-xs font-extrabold shadow-lg shadow-brandOrange/25 transition">
+                            Save &amp; Publish Changes
+                        </button>
+                        <button type="button" onclick="closeAdminDashboard()" class="px-3 py-2 rounded-xl bg-studioElevated hover:bg-white/10 border border-studioBorder text-xs font-semibold text-[#F4F4F5] transition">
+                            Exit (Ctrl+Shift+E)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Admin Body -->
+                <div class="p-6 space-y-6">
+                    <!-- 1. Global Announcement Banner Config -->
+                    <div class="bg-studioBlack/80 border border-studioBorder rounded-2xl p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-sm text-[#F4F4F5]">Global Top Announcement Banner</h3>
+                                <p class="text-[11px] text-[#A1A1AA]">Display a live update or SFX/Preset release banner across RenderBill</p>
+                            </div>
+                            <label class="inline-flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="adm-banner-enabled" class="accent-[#7C3AED] w-4 h-4 rounded">
+                                <span class="text-xs font-semibold text-[#22D3EE]">Active</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] text-[#A1A1AA] mb-1">Banner Message</label>
+                                <input type="text" id="adm-banner-text" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs text-[#F4F4F5] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-[#A1A1AA] mb-1">Action URL</label>
+                                <input type="text" id="adm-banner-link" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs font-mono text-[#22D3EE] outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. About the Creator Section Config -->
+                    <div class="bg-studioBlack/80 border border-studioBorder rounded-2xl p-4 sm:p-5 space-y-3">
+                        <h3 class="font-display font-bold text-sm text-[#F4F4F5]">About the Creator Profile</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-[#A1A1AA] mb-1">Creator Name</label>
+                                <input type="text" id="adm-creator-name" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs text-[#F4F4F5] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-[#A1A1AA] mb-1">Instagram Handle</label>
+                                <input type="text" id="adm-creator-handle" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs font-mono text-[#22D3EE] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-[#A1A1AA] mb-1">Role / Location Tagline</label>
+                                <input type="text" id="adm-creator-role" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs text-[#F4F4F5] outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-[#A1A1AA] mb-1">Creator Bio</label>
+                            <textarea id="adm-creator-bio" rows="2" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs text-[#F4F4F5] outline-none resize-none"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] text-[#A1A1AA] mb-1">Instagram URL</label>
+                                <input type="text" id="adm-creator-ig-url" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs font-mono text-[#F4F4F5] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-[#A1A1AA] mb-1">Behance URL</label>
+                                <input type="text" id="adm-creator-behance-url" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs font-mono text-[#F4F4F5] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-[#A1A1AA] mb-1">Hire / Contact URL</label>
+                                <input type="text" id="adm-creator-hire-url" class="w-full bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-xs font-mono text-[#F4F4F5] outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Kerala Video Editing Rate Presets Manager -->
+                    <div class="bg-studioBlack/80 border border-studioBorder rounded-2xl p-4 sm:p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-display font-bold text-sm text-[#F4F4F5]">Default Kerala Editing Presets</h3>
+                                <p class="text-[11px] text-[#A1A1AA]">Quick-add chips available to all editors in RenderBill</p>
+                            </div>
+                            <button type="button" onclick="addAdminPresetRow()" class="px-3 py-1.5 rounded-xl bg-[#06B6D4]/15 hover:bg-[#06B6D4]/25 border border-[#06B6D4]/30 text-xs font-bold text-[#22D3EE] transition">
+                                + Add Preset
+                            </button>
+                        </div>
+                        <div id="adm-presets-list" class="space-y-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- 4. Admin Security PIN -->
+                    <div class="bg-studioBlack/80 border border-studioBorder rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-display font-bold text-sm text-[#F4F4F5]">Admin Security PIN</h3>
+                            <p class="text-[11px] text-[#A1A1AA]">Change your 4-digit access PIN (Default: 2026)</p>
+                        </div>
+                        <input type="text" id="adm-security-pin" maxlength="6" inputmode="numeric" class="w-full sm:w-40 bg-studioElevated border border-studioBorder rounded-xl px-3 py-2 text-sm font-mono font-bold text-center text-[#22D3EE] outline-none">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST NOTIFICATION CONTAINER -->
+        <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- APPLICATION LOGIC -->
+        <script>
+            // =========================================================================
+            // STORAGE KEYS (With Seamless Migration from Legacy CutBill Keys)
+            // =========================================================================
+            const STORAGE_KEYS = {
+                PROFILE: 'renderbill_profile_v1',
+                HISTORY: 'renderbill_history_v1',
+                ADMIN: 'renderbill_admin_v1'
+            };
+
+            function migrateLegacyCutBillData() {
+                try {
+                    const legacyPairs = [
+                        ['cutbill_profile_v2', STORAGE_KEYS.PROFILE],
+                        ['cutbill_history_v2', STORAGE_KEYS.HISTORY],
+                        ['cutbill_admin_v2', STORAGE_KEYS.ADMIN]
+                    ];
+                    legacyPairs.forEach(([oldKey, newKey]) => {
+                        const oldVal = localStorage.getItem(oldKey);
+                        if (oldVal && !localStorage.getItem(newKey)) {
+                            localStorage.setItem(newKey, oldVal);
+                        }
+                    });
+                } catch (e) {
+                    console.warn('Migration skipped:', e);
+                }
+            }
+
+            // =========================================================================
+            // DEFAULT CONFIGURATIONS & STATE
+            // =========================================================================
+            const DEFAULT_PRESETS = [
+                { id: 'p1', label: 'Instagram Reel / Shorts', desc: 'High-retention cuts, captions, SFX & color', rate: 1200, turnaround: '24-48 Hrs' },
+                { id: 'p2', label: 'YouTube Long-Form (10-15m)', desc: 'Story pacing, B-roll, motion callouts & audio mix', rate: 3500, turnaround: '3-4 Days' },
+                { id: 'p3', label: 'Wedding Highlight Teaser', desc: 'Cinematic 3-4 min cut, beat sync & film LUTs', rate: 6500, turnaround: '5-7 Days' },
+                { id: 'p4', label: 'Color Grading (DaVinci)', desc: 'Log-to-Rec709 conversion, skin tones & mood', rate: 1800, turnaround: '48 Hrs' },
+                { id: 'p5', label: 'Motion Graphics / Intro', desc: 'Custom title animation & logo reveal (AE)', rate: 2200, turnaround: '2-3 Days' },
+                { id: 'p6', label: 'YouTube Thumbnail Design', desc: 'High-CTR composition, retouching & typography', rate: 500, turnaround: '24 Hrs' }
+            ];
+
+            const DEFAULT_ADMIN_CONFIG = {
+                pin: '2026',
+                bannerEnabled: false,
+                bannerText: 'RenderBill Studio v2.4 is live! Export crisp A4 invoices & UPI QR codes.',
+                bannerLink: 'https://instagram.com/raw.cutting',
+                creatorName: 'MHD IRFAN',
+                creatorHandle: '@raw.cutting',
+                creatorRole: 'Freelance Graphic Designer & Video Editor • Kerala',
+                creatorBio: "Designed and built RenderBill exclusively for Kerala's freelance video editing community to send fast, transparent invoices, rate cards, and instant UPI payment links. Follow @raw.cutting for editing breakdowns, SFX packs, and visual design.",
+                creatorIgUrl: 'https://instagram.com/raw.cutting',
+                creatorBehanceUrl: 'https://www.behance.net',
+                creatorHireUrl: 'https://instagram.com/raw.cutting',
+                presets: JSON.parse(JSON.stringify(DEFAULT_PRESETS))
+            };
+
+            const DEFAULT_PROFILE = {
+                editorName: 'MHD IRFAN',
+                brandHandle: '@raw.cutting • RenderBill Studio',
+                phone: '+91 98470 00000',
+                email: 'irfan@rawcutting.in',
+                upiId: 'irfan.rawcutting@okaxis',
+                accentColor: '#7C3AED',
+                logoDataUrl: '',
+                terms: '• 50% advance required to confirm edit slot.\n• 2 Free Revisions included; extra revisions billed hourly.\n• Raw project files not included unless requested.'
+            };
+
+            let appState = {
+                mode: 'invoice', // 'invoice' | 'ratecard' | 'history'
+                mobileView: 'controls', // 'controls' | 'preview'
+                profile: { ...DEFAULT_PROFILE },
+                admin: JSON.parse(JSON.stringify(DEFAULT_ADMIN_CONFIG)),
+                items: [
+                    { id: 'item-1', title: 'Instagram Reel / Shorts Edit', desc: 'Dynamic captions, SFX, transitions & color grade', qty: 3, rate: 1200, turnaround: '48 Hrs' },
+                    { id: 'item-2', title: 'YouTube Thumbnail Design', desc: 'High-CTR custom thumbnail & color pop', qty: 2, rate: 500, turnaround: '24 Hrs' }
+                ],
+                history: [],
+                secretTapCount: 0,
+                secretTapTimer: null
+            };
+
+            // =========================================================================
+            // INITIALIZATION
+            // =========================================================================
+            document.addEventListener('DOMContentLoaded', () => {
+                migrateLegacyCutBillData();
+                loadPersistedState();
+                initializeDatesAndInvoiceNumber();
+                populateProfileInputs();
+                applyAdminConfigToUI();
+                renderPresetChips();
+                renderLineItemsEditor();
+                renderPreview();
+                renderHistoryList();
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            });
+
+            function loadPersistedState() {
+                try {
+                    const savedProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
+                    if (savedProfile) {
+                        appState.profile = { ...DEFAULT_PROFILE, ...JSON.parse(savedProfile) };
+                    }
+                    const savedAdmin = localStorage.getItem(STORAGE_KEYS.ADMIN);
+                    if (savedAdmin) {
+                        appState.admin = { ...DEFAULT_ADMIN_CONFIG, ...JSON.parse(savedAdmin) };
+                    }
+                    const savedHistory = localStorage.getItem(STORAGE_KEYS.HISTORY);
+                    if (savedHistory) {
+                        appState.history = JSON.parse(savedHistory) || [];
+                    }
+                } catch (err) {
+                    console.error('Error loading RenderBill state:', err);
+                }
+            }
+
+            function initializeDatesAndInvoiceNumber() {
+                const today = new Date();
+                const due = new Date();
+                due.setDate(today.getDate() + 5);
+
+                const formatISO = (d) => d.toISOString().split('T')[0];
+                document.getElementById('input-issue-date').value = formatISO(today);
+                document.getElementById('input-due-date').value = formatISO(due);
+
+                const randomSeq = String(Math.floor(100 + Math.random() * 899));
+                document.getElementById('input-invoice-no').value = `RB-${today.getFullYear()}-${randomSeq}`;
+                document.getElementById('input-client-name').value = 'Abhijith Nair';
+                document.getElementById('input-client-brand').value = 'Kochi Food Trails';
+            }
+
+            // =========================================================================
+            // PROFILE & BRANDING CONTROLS
+            // =========================================================================
+            function populateProfileInputs() {
+                const p = appState.profile;
+                document.getElementById('input-editor-name').value = p.editorName || '';
+                document.getElementById('input-brand-handle').value = p.brandHandle || '';
+                document.getElementById('input-editor-phone').value = p.phone || '';
+                document.getElementById('input-editor-email').value = p.email || '';
+                document.getElementById('input-upi-id').value = p.upiId || '';
+                document.getElementById('input-terms').value = p.terms || '';
+                document.getElementById('input-accent-color').value = p.accentColor || '#7C3AED';
+                document.getElementById('accent-hex-label').textContent = (p.accentColor || '#7C3AED').toUpperCase();
+
+                updateLogoPreviewUI();
+            }
+
+            function onProfileInput() {
+                appState.profile.editorName = document.getElementById('input-editor-name').value;
+                appState.profile.brandHandle = document.getElementById('input-brand-handle').value;
+                appState.profile.phone = document.getElementById('input-editor-phone').value;
+                appState.profile.email = document.getElementById('input-editor-email').value;
+                appState.profile.upiId = document.getElementById('input-upi-id').value;
+                appState.profile.terms = document.getElementById('input-terms').value;
+
+                saveProfileToStorage();
+                renderPreview();
+            }
+
+            function applyAccentColor(hex) {
+                appState.profile.accentColor = hex;
+                document.getElementById('accent-hex-label').textContent = hex.toUpperCase();
+                document.documentElement.style.setProperty('--accent-color', hex);
+                saveProfileToStorage();
+                renderPreview();
+            }
+
+            function handleLogoUpload(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                if (file.size > 2 * 1024 * 1024) {
+                    showToast('Please upload a logo under 2MB.', 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    appState.profile.logoDataUrl = e.target.result;
+                    saveProfileToStorage();
+                    updateLogoPreviewUI();
+                    renderPreview();
+                    showToast('Studio logo uploaded!', 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function removeLogo() {
+                appState.profile.logoDataUrl = '';
+                document.getElementById('input-logo-file').value = '';
+                saveProfileToStorage();
+                updateLogoPreviewUI();
+                renderPreview();
+                showToast('Custom logo removed.', 'info');
+            }
+
+            function updateLogoPreviewUI() {
+                const hasLogo = Boolean(appState.profile.logoDataUrl);
+                const thumbImg = document.getElementById('logo-thumb-img');
+                const thumbFallback = document.getElementById('logo-thumb-fallback');
+                const removeBtn = document.getElementById('btn-remove-logo');
+
+                const docImg = document.getElementById('doc-logo-img');
+                const docMono = document.getElementById('doc-logo-monogram');
+
+                if (hasLogo) {
+                    thumbImg.src = appState.profile.logoDataUrl;
+                    thumbImg.classList.remove('hidden');
+                    thumbFallback.classList.add('hidden');
+                    removeBtn.classList.remove('hidden');
+
+                    docImg.src = appState.profile.logoDataUrl;
+                    docImg.classList.remove('hidden');
+                    docMono.classList.add('hidden');
+                } else {
+                    thumbImg.classList.add('hidden');
+                    thumbFallback.classList.remove('hidden');
+                    removeBtn.classList.add('hidden');
+
+                    docImg.classList.add('hidden');
+                    docMono.classList.remove('hidden');
+                    const initials = getInitials(appState.profile.editorName || 'RB');
+                    thumbFallback.textContent = initials;
+                    docMono.textContent = initials;
+                }
+            }
+
+            function getInitials(name) {
+                const parts = (name || 'RB').trim().split(/\s+/);
+                if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+                return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+            }
+
+            function applyIrfanRawCuttingPreset() {
+                appState.profile = {
+                    ...appState.profile,
+                    editorName: 'MHD IRFAN',
+                    brandHandle: '@raw.cutting • RenderBill Studio',
+                    phone: '+91 98470 00000',
+                    email: 'irfan@rawcutting.in',
+                    upiId: 'irfan.rawcutting@okaxis',
+                    accentColor: '#7C3AED'
+                };
+                populateProfileInputs();
+                saveProfileToStorage();
+                renderPreview();
+                showToast('Loaded Irfan / raw.cutting Studio Profile!', 'success');
+            }
+
+            function resetStudioDefaults() {
+                appState.profile = { ...DEFAULT_PROFILE };
+                appState.items = [
+                    { id: 'item-' + Date.now(), title: 'Instagram Reel / Shorts Edit', desc: 'High-retention cuts, captions, SFX & color', qty: 1, rate: 1200, turnaround: '24-48 Hrs' }
+                ];
+                document.getElementById('input-advance-paid').value = 0;
+                document.getElementById('toggle-discount').checked = false;
+                document.getElementById('input-discount').value = 0;
+                document.getElementById('toggle-gst').checked = false;
+                populateProfileInputs();
+                saveProfileToStorage();
+                renderLineItemsEditor();
+                renderPreview();
+                showToast('RenderBill reset to clean defaults.', 'info');
+            }
+
+            function saveProfileToStorage() {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(appState.profile));
+                } catch (e) {
+                    console.warn('Profile save failed:', e);
+                }
+            }
+
+            // =========================================================================
+            // WORKSPACE MODES & ACCORDIONS
+            // =========================================================================
+            function switchTopMode(mode) {
+                appState.mode = mode;
+
+                const navIds = { invoice: 'nav-invoice', ratecard: 'nav-ratecard', history: 'nav-history' };
+                Object.entries(navIds).forEach(([key, elId]) => {
+                    const btn = document.getElementById(elId);
+                    if (key === mode) {
+                        btn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-brandOrange text-white shadow-sm shadow-brandOrange/30';
+                    } else {
+                        btn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#A1A1AA] hover:text-[#F4F4F5]';
+                    }
+                });
+
+                const builderWs = document.getElementById('builder-workspace');
+                const historyWs = document.getElementById('history-workspace');
+                const mobileSubbar = document.getElementById('mobile-subbar');
+
+                if (mode === 'history') {
+                    builderWs.classList.add('hidden');
+                    historyWs.classList.remove('hidden');
+                    mobileSubbar.classList.add('hidden');
+                    renderHistoryList();
+                    return;
+                }
+
+                builderWs.classList.remove('hidden');
+                historyWs.classList.add('hidden');
+                mobileSubbar.classList.remove('hidden');
+
+                const isRateCard = mode === 'ratecard';
+                document.getElementById('invoice-client-fields').classList.toggle('hidden', isRateCard);
+                document.getElementById('ratecard-meta-fields').classList.toggle('hidden', !isRateCard);
+                document.getElementById('advance-input-group').classList.toggle('hidden', isRateCard);
+                document.getElementById('adjustments-group').classList.toggle('hidden', isRateCard);
+
+                document.getElementById('acc-client-heading').textContent = isRateCard ? 'Rate Card Header' : 'Client & Invoice Metadata';
+                document.getElementById('acc-items-heading').textContent = isRateCard ? 'Editing Packages & Turnaround' : 'Editing Deliverables & Rates';
+
+                renderLineItemsEditor();
+                renderPreview();
+            }
+
+            function setMobileView(view) {
+                appState.mobileView = view;
+                const ctrlCol = document.getElementById('controls-column');
+                const prevCol = document.getElementById('preview-column');
+                const btnCtrl = document.getElementById('mob-btn-controls');
+                const btnPrev = document.getElementById('mob-btn-preview');
+
+                if (view === 'controls') {
+                    ctrlCol.classList.remove('hidden');
+                    prevCol.classList.add('hidden', 'lg:block');
+                    btnCtrl.className = 'py-1.5 rounded-lg text-xs font-semibold bg-studioElevated text-[#F4F4F5]';
+                    btnPrev.className = 'py-1.5 rounded-lg text-xs font-semibold text-[#A1A1AA]';
+                } else {
+                    ctrlCol.classList.add('hidden', 'lg:block');
+                    prevCol.classList.remove('hidden');
+                    btnPrev.className = 'py-1.5 rounded-lg text-xs font-semibold bg-brandOrange text-white';
+                    btnCtrl.className = 'py-1.5 rounded-lg text-xs font-semibold text-[#A1A1AA]';
+                }
+            }
+
+            function toggleAccordion(contentId) {
+                const content = document.getElementById(contentId);
+                const icon = document.getElementById('icon-' + contentId);
+                const isHidden = content.classList.toggle('hidden');
+                if (icon) {
+                    icon.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+                }
+            }
+
+            // =========================================================================
+            // LINE ITEMS & KERALA PRESETS
+            // =========================================================================
+            function renderPresetChips() {
+                const container = document.getElementById('kerala-presets-container');
+                const presets = appState.admin.presets || DEFAULT_PRESETS;
+                container.innerHTML = presets.map((p) => `
+                    <button type="button" onclick="addPresetItem('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-studioBlack hover:bg-brandOrange/15 border border-studioBorder hover:border-brandOrange/50 text-[11px] font-medium text-[#F4F4F5] transition flex items-center gap-1.5">
+                        <span>+ ${escapeHTML(p.label)}</span>
+                        <span class="font-mono text-[10px] text-[#22D3EE]">₹${Number(p.rate).toLocaleString('en-IN')}</span>
+                    </button>
+                `).join('');
+            }
+
+            function addPresetItem(presetId) {
+                const presets = appState.admin.presets || DEFAULT_PRESETS;
+                const found = presets.find((p) => p.id === presetId);
+                if (!found) return;
+                appState.items.push({
+                    id: 'item-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+                    title: found.label,
+                    desc: found.desc || '',
+                    qty: 1,
+                    rate: Number(found.rate) || 0,
+                    turnaround: found.turnaround || '48 Hrs'
+                });
+                renderLineItemsEditor();
+                renderPreview();
+            }
+
+            function addCustomRow() {
+                appState.items.push({
+                    id: 'item-' + Date.now() + '-' + Math.floor(Math.random() * 100),
+                    title: 'Custom Video Edit Deliverable',
+                    desc: 'Includes SFX, pacing & color correction',
+                    qty: 1,
+                    rate: 1500,
+                    turnaround: '2-3 Days'
+                });
+                renderLineItemsEditor();
+                renderPreview();
+            }
+
+            function removeLineItem(id) {
+                if (appState.items.length <= 1) {
+                    showToast('At least one deliverable row is required.', 'error');
+                    return;
+                }
+                appState.items = appState.items.filter((item) => item.id !== id);
+                renderLineItemsEditor();
+                renderPreview();
+            }
+
+            function updateLineItemField(id, field, value) {
+                const item = appState.items.find((i) => i.id === id);
+                if (!item) return;
+                if (field === 'qty' || field === 'rate') {
+                    item[field] = Math.max(0, Number(value) || 0);
+                } else {
+                    item[field] = value;
+                }
+                renderPreview();
+            }
+
+            function renderLineItemsEditor() {
+                const container = document.getElementById('line-items-container');
+                const isRateCard = appState.mode === 'ratecard';
+
+                container.innerHTML = appState.items.map((item, idx) => `
+                    <div class="bg-studioBlack/90 border border-studioBorder rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-[#22D3EE] font-bold">#0${idx + 1}</span>
+                            <button type="button" onclick="removeLineItem('${item.id}')" class="text-[11px] text-red-400 hover:text-red-300 font-medium">Remove</button>
+                        </div>
+                        <input type="text" value="${escapeAttr(item.title)}" oninput="updateLineItemField('${item.id}', 'title', this.value)" placeholder="Deliverable Title" class="w-full bg-studioElevated border border-studioBorder focus:border-brandOrange rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#F4F4F5] outline-none">
+                        <input type="text" value="${escapeAttr(item.desc)}" oninput="updateLineItemField('${item.id}', 'desc', this.value)" placeholder="Scope (e.g., Captions, SFX, Color Grade)" class="w-full bg-studioElevated border border-studioBorder focus:border-brandOrange rounded-lg px-2.5 py-1.5 text-[11px] text-[#A1A1AA] outline-none">
+                        <div class="grid grid-cols-2 gap-2">
+                            ${isRateCard ? `
+                                <div>
+                                    <label class="block text-[10px] text-[#71717A] mb-0.5">Turnaround</label>
+                                    <input type="text" value="${escapeAttr(item.turnaround || '48 Hrs')}" oninput="updateLineItemField('${item.id}', 'turnaround', this.value)" class="w-full bg-studioElevated border border-studioBorder rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#22D3EE] outline-none">
+                                </div>
+                            ` : `
+                                <div>
+                                    <label class="block text-[10px] text-[#71717A] mb-0.5">Quantity</label>
+                                    <input type="number" min="1" value="${item.qty}" oninput="updateLineItemField('${item.id}', 'qty', this.value)" class="w-full bg-studioElevated border border-studioBorder rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#F4F4F5] outline-none">
+                                </div>
+                            `}
+                            <div>
+                                <label class="block text-[10px] text-[#71717A] mb-0.5">Rate (₹)</label>
+                                <input type="number" min="0" value="${item.rate}" oninput="updateLineItemField('${item.id}', 'rate', this.value)" class="w-full bg-studioElevated border border-studioBorder rounded-lg px-2.5 py-1.5 text-xs font-mono font-bold text-[#F4F4F5] outline-none">
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function appendTermPreset(clause) {
+                const textarea = document.getElementById('input-terms');
+                const bulletLine = `• ${clause}.`;
+                if (!textarea.value.includes(clause)) {
+                    textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n${bulletLine}` : bulletLine;
+                    onProfileInput();
+                    showToast('Term added to policy.', 'success');
+                }
+            }
+
+            // =========================================================================
+            // LIVE A4 PREVIEW & UPI QR ENGINE
+            // =========================================================================
+            function calculateFinancials() {
+                const subtotal = appState.items.reduce((sum, item) => sum + (Number(item.qty) || 0) * (Number(item.rate) || 0), 0);
+                const discountEnabled = document.getElementById('toggle-discount').checked;
+                const discount = discountEnabled ? Math.min(subtotal, Math.max(0, Number(document.getElementById('input-discount').value) || 0)) : 0;
+                const afterDiscount = Math.max(0, subtotal - discount);
+
+                const gstEnabled = document.getElementById('toggle-gst').checked;
+                const gstRate = gstEnabled ? Math.max(0, Number(document.getElementById('input-gst-rate').value) || 0) : 0;
+                const gstAmount = Math.round((afterDiscount * gstRate) / 100);
+
+                const grandTotal = afterDiscount + gstAmount;
+                const advancePaid = Math.min(grandTotal, Math.max(0, Number(document.getElementById('input-advance-paid').value) || 0));
+                const balanceDue = Math.max(0, grandTotal - advancePaid);
+
+                return { subtotal, discountEnabled, discount, gstEnabled, gstRate, gstAmount, grandTotal, advancePaid, balanceDue };
+            }
+
+            function renderPreview() {
+                const p = appState.profile;
+                const isRateCard = appState.mode === 'ratecard';
+                const accent = p.accentColor || '#7C3AED';
+
+                // Brand & Editor Header
+                document.getElementById('doc-editor-name').textContent = p.editorName || 'MHD IRFAN';
+                const handleEl = document.getElementById('doc-brand-handle');
+                handleEl.textContent = p.brandHandle || '@raw.cutting • RenderBill Studio';
+                handleEl.style.color = accent;
+
+                document.getElementById('doc-editor-phone').textContent = p.phone || '';
+                document.getElementById('doc-editor-email').textContent = p.email || '';
+                document.getElementById('doc-signature-name').textContent = p.editorName || 'MHD IRFAN';
+                document.getElementById('doc-creator-credit-line').textContent = `Crafted by ${appState.admin.creatorName} • ${appState.admin.creatorHandle}`;
+
+                if (!p.logoDataUrl) {
+                    document.getElementById('doc-logo-monogram').textContent = getInitials(p.editorName || 'RB');
+                }
+
+                // Document Type & Mode Visibility
+                document.getElementById('doc-type-label').textContent = isRateCard ? 'RATE CARD' : 'INVOICE';
+                document.getElementById('doc-status-wrapper').classList.toggle('hidden', isRateCard);
+                document.getElementById('doc-meta-numbers').classList.toggle('hidden', isRateCard);
+                document.getElementById('doc-client-section').classList.toggle('hidden', isRateCard);
+                document.getElementById('doc-ratecard-banner').classList.toggle('hidden', !isRateCard);
+                document.getElementById('doc-totals-box').classList.toggle('hidden', isRateCard);
+
+                if (isRateCard) {
+                    document.getElementById('doc-rc-subtitle').textContent = document.getElementById('input-rc-subtitle').value || 'Standard Freelance Video Editing Packages (INR)';
+                    document.getElementById('th-qty-turnaround').textContent = 'Turnaround';
+                    document.getElementById('th-rate-col').textContent = 'Starting Rate';
+                    document.getElementById('th-amount-col').classList.add('hidden');
+                } else {
+                    document.getElementById('th-qty-turnaround').textContent = 'Qty';
+                    document.getElementById('th-rate-col').textContent = 'Rate (₹)';
+                    document.getElementById('th-amount-col').classList.remove('hidden');
+
+                    // Status Badge
+                    const status = document.getElementById('input-payment-status').value;
+                    const badge = document.getElementById('doc-status-badge');
+                    badge.textContent = status;
+                    if (status === 'PAID') {
+                        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-extrabold tracking-wider uppercase bg-emerald-100 text-emerald-800 border border-emerald-200';
+                    } else if (status === 'PARTIAL') {
+                        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-extrabold tracking-wider uppercase bg-amber-100 text-amber-800 border border-amber-200';
+                    } else {
+                        badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-[11px] font-mono font-extrabold tracking-wider uppercase bg-red-100 text-red-700 border border-red-200';
+                    }
+
+                    // Meta & Client
+                    document.getElementById('doc-invoice-no').textContent = document.getElementById('input-invoice-no').value || 'RB-2026-001';
+                    document.getElementById('doc-issue-date').textContent = formatReadableDate(document.getElementById('input-issue-date').value);
+                    document.getElementById('doc-due-date').textContent = formatReadableDate(document.getElementById('input-due-date').value);
+                    document.getElementById('doc-client-name').textContent = document.getElementById('input-client-name').value || 'Client Name';
+                    document.getElementById('doc-client-brand').textContent = document.getElementById('input-client-brand').value || 'Project / Channel';
+                }
+
+                // Render Table Rows
+                const tbody = document.getElementById('doc-items-tbody');
+                tbody.innerHTML = appState.items.map((item) => {
+                    const lineAmount = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+                    return `
+                        <tr>
+                            <td class="py-3.5 pr-3">
+                                <p class="font-display font-bold text-sm text-[#121215]">${escapeHTML(item.title || 'Deliverable')}</p>
+                                ${item.desc ? `<p class="text-xs text-neutral-500 mt-0.5">${escapeHTML(item.desc)}</p>` : ''}
+                            </td>
+                            <td class="py-3.5 px-2 text-center font-mono text-xs text-neutral-700">
+                                ${isRateCard ? escapeHTML(item.turnaround || '48 Hrs') : item.qty}
+                            </td>
+                            <td class="py-3.5 px-2 text-right font-mono text-xs font-semibold text-[#121215]">
+                                ₹${Number(item.rate || 0).toLocaleString('en-IN')}
+                            </td>
+                            ${isRateCard ? '' : `
+                                <td class="py-3.5 pl-2 text-right font-mono text-sm font-bold text-[#121215]">
+                                    ₹${lineAmount.toLocaleString('en-IN')}
+                                </td>
+                            `}
+                        </tr>
+                    `;
+                }).join('');
+
+                // Financials
+                const fin = calculateFinancials();
+                document.getElementById('doc-subtotal').textContent = `₹${fin.subtotal.toLocaleString('en-IN')}`;
+
+                const discRow = document.getElementById('doc-discount-row');
+                discRow.classList.toggle('hidden', !fin.discountEnabled || fin.discount <= 0);
+                document.getElementById('doc-discount-val').textContent = `- ₹${fin.discount.toLocaleString('en-IN')}`;
+
+                const gstRow = document.getElementById('doc-gst-row');
+                gstRow.classList.toggle('hidden', !fin.gstEnabled);
+                document.getElementById('doc-gst-label').textContent = `GST (${fin.gstRate}%)`;
+                document.getElementById('doc-gst-val').textContent = `+ ₹${fin.gstAmount.toLocaleString('en-IN')}`;
+
+                document.getElementById('doc-grand-total').textContent = `₹${fin.grandTotal.toLocaleString('en-IN')}`;
+                document.getElementById('doc-advance-val').textContent = `- ₹${fin.advancePaid.toLocaleString('en-IN')}`;
+
+                const balEl = document.getElementById('doc-balance-due');
+                const heroBalEl = document.getElementById('doc-hero-balance');
+                balEl.textContent = `₹${fin.balanceDue.toLocaleString('en-IN')}`;
+                heroBalEl.textContent = `₹${fin.balanceDue.toLocaleString('en-IN')}`;
+                balEl.style.color = accent;
+                heroBalEl.style.color = accent;
+
+                // Terms
+                document.getElementById('doc-terms-text').textContent = p.terms || '';
+
+                // Dynamic UPI QR Code
+                const payableForQR = isRateCard ? 0 : (fin.balanceDue > 0 ? fin.balanceDue : fin.grandTotal);
+                renderDynamicUPIQR(p.upiId, p.editorName, payableForQR, isRateCard);
+            }
+
+            function renderDynamicUPIQR(upiId, payeeName, amount, isRateCard) {
+                const qrContainer = document.getElementById('upi-qr-box');
+                const upiTextEl = document.getElementById('doc-upi-id-text');
+                const noteEl = document.getElementById('doc-qr-amount-note');
+
+                const cleanUpi = (upiId || '').trim();
+                upiTextEl.textContent = cleanUpi || 'Set UPI ID in Studio Controls';
+
+                qrContainer.innerHTML = '';
+                if (!cleanUpi) {
+                    qrContainer.innerHTML = '<span class="text-[10px] font-mono text-neutral-400 text-center">No UPI ID</span>';
+                    return;
+                }
+
+                const encodedName = encodeURIComponent((payeeName || 'RenderBill Editor').trim());
+                let upiUri = `upi://pay?pa=${encodeURIComponent(cleanUpi)}&pn=${encodedName}&cu=INR`;
+                if (!isRateCard && amount > 0) {
+                    upiUri += `&am=${amount.toFixed(2)}`;
+                    noteEl.textContent = `Scan with GPay / PhonePe / Paytm to pay ₹${amount.toLocaleString('en-IN')} directly.`;
+                } else {
+                    noteEl.textContent = 'Scan with GPay, PhonePe, Paytm or any UPI app to pay advance / booking fee.';
+                }
+
+                try {
+                    new QRCode(qrContainer, {
+                        text: upiUri,
+                        width: 82,
+                        height: 82,
+                        colorDark: '#121215',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } catch (e) {
+                    qrContainer.innerHTML = '<span class="text-[10px] font-mono text-neutral-500">UPI QR</span>';
+                }
+            }
+
+            // =========================================================================
+            // EXPORTS: PNG, PRINT/PDF, WHATSAPP & SAVED HISTORY
+            // =========================================================================
+            async function exportDocumentPNG() {
+                const btn = document.getElementById('btn-export-png');
+                const originalHTML = btn.innerHTML;
+                btn.disabled = true;
+                btn.textContent = 'Rendering PNG...';
+
+                try {
+                    const docEl = document.getElementById('a4-document');
+                    const canvas = await html2canvas(docEl, {
+                        scale: 2.5,
+                        backgroundColor: '#FFFFFF',
+                        useCORS: true,
+                        logging: false
+                    });
+
+                    const link = document.createElement('a');
+                    const prefix = appState.mode === 'ratecard' ? 'RenderBill_RateCard' : 'RenderBill_Invoice';
+                    const slug = (appState.mode === 'ratecard'
+                        ? (appState.profile.editorName || 'Studio')
+                        : (document.getElementById('input-invoice-no').value || '001')
+                    ).replace(/[^a-zA-Z0-9_-]/g, '_');
+
+                    link.download = `${prefix}_${slug}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showToast('High-res RenderBill PNG downloaded!', 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('PNG export failed. Try Print / Save as PDF.', 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHTML;
+                }
+            }
+
+            function exportPrintPDF() {
+                const originalTitle = document.title;
+                const prefix = appState.mode === 'ratecard' ? 'RenderBill_RateCard' : 'RenderBill_Invoice';
+                const invNo = document.getElementById('input-invoice-no').value || '001';
+                document.title = `${prefix}_${invNo}`;
+                window.print();
+                setTimeout(() => { document.title = originalTitle; }, 500);
+            }
+
+            function copyWhatsAppSummary() {
+                const p = appState.profile;
+                const isRateCard = appState.mode === 'ratecard';
+                const fin = calculateFinancials();
+
+                let lines = [];
+                if (isRateCard) {
+                    lines.push(`🎬 *${p.editorName || 'Editor'} — Video Editing Rate Card*`);
+                    lines.push(`_${p.brandHandle || 'RenderBill Studio'}_`);
+                    lines.push('');
+                    appState.items.forEach((item, i) => {
+                        lines.push(`${i + 1}. *${item.title}* — ₹${Number(item.rate).toLocaleString('en-IN')} (${item.turnaround || '48 Hrs'})`);
+                    });
+                    lines.push('');
+                    if (p.upiId) lines.push(`💳 *Booking UPI:* \`${p.upiId}\``);
+                } else {
+                    const invNo = document.getElementById('input-invoice-no').value || 'RB-2026-001';
+                    const client = document.getElementById('input-client-name').value || 'Client';
+                    const status = document.getElementById('input-payment-status').value;
+
+                    lines.push(`🧾 *INVOICE #${invNo}* (${status})`);
+                    lines.push(`*From:* ${p.editorName} (${p.brandHandle})`);
+                    lines.push(`*To:* ${client}`);
+                    lines.push('');
+                    appState.items.forEach((item, i) => {
+                        const amt = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+                        lines.push(`${i + 1}. ${item.title} (${item.qty}x) — ₹${amt.toLocaleString('en-IN')}`);
+                    });
+                    lines.push('');
+                    lines.push(`*Grand Total:* ₹${fin.grandTotal.toLocaleString('en-IN')}`);
+                    if (fin.advancePaid > 0) lines.push(`*Advance Paid:* ₹${fin.advancePaid.toLocaleString('en-IN')}`);
+                    lines.push(`💰 *Balance Due:* *₹${fin.balanceDue.toLocaleString('en-IN')}*`);
+                    if (p.upiId) lines.push(`📲 *Pay via UPI:* \`${p.upiId}\``);
+                }
+
+                lines.push('');
+                lines.push(`_Generated via RenderBill Studio • Crafted by ${appState.admin.creatorName} (${appState.admin.creatorHandle})_`);
+
+                const text = lines.join('\n');
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast('Formatted WhatsApp summary copied!', 'success');
+                    }).catch(() => fallbackCopyText(text));
+                } else {
+                    fallbackCopyText(text);
+                }
+            }
+
+            function fallbackCopyText(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Formatted WhatsApp summary copied!', 'success');
+            }
+
+            function saveInvoiceToHistory() {
+                const fin = calculateFinancials();
+                const entry = {
+                    id: 'hist-' + Date.now(),
+                    savedAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+                    mode: appState.mode,
+                    invoiceNo: document.getElementById('input-invoice-no').value || 'RB-2026-001',
+                    clientName: document.getElementById('input-client-name').value || 'Client',
+                    clientBrand: document.getElementById('input-client-brand').value || '',
+                    status: document.getElementById('input-payment-status').value,
+                    grandTotal: fin.grandTotal,
+                    balanceDue: fin.balanceDue,
+                    advancePaid: fin.advancePaid,
+                    items: JSON.parse(JSON.stringify(appState.items))
+                };
+
+                appState.history.unshift(entry);
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(appState.history));
+                renderHistoryList();
+                showToast(`Saved ${entry.invoiceNo} to RenderBill History!`, 'success');
+            }
+
+            function renderHistoryList() {
+                const countPill = document.getElementById('history-count-pill');
+                countPill.textContent = appState.history.length;
+
+                const grid = document.getElementById('history-grid');
+                if (!appState.history.length) {
+                    grid.innerHTML = `
+                        <div class="col-span-full glass-panel rounded-2xl p-10 text-center space-y-2">
+                            <p class="font-display font-bold text-base text-[#F4F4F5]">No saved invoices yet</p>
+                            <p class="text-xs text-[#A1A1AA]">Click "Save" in the Live A4 Document toolbar to store invoices or rate cards here.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = appState.history.map((h) => `
+                    <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 border border-studioBorder hover:border-[#7C3AED]/40 transition">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono text-xs font-bold text-[#22D3EE]">${escapeHTML(h.invoiceNo)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${h.status === 'PAID' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-[#7C3AED]/20 text-[#A78BFA]'}">${escapeHTML(h.status || 'SAVED')}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-base text-[#F4F4F5]">${escapeHTML(h.clientName)}</h3>
+                            <p class="text-xs text-[#A1A1AA]">${escapeHTML(h.clientBrand || 'Freelance Edit')} • Saved ${escapeHTML(h.savedAt)}</p>
+                        </div>
+
+                        <div class="pt-3 border-t border-studioBorder flex items-center justify-between">
+                            <div>
+                                <span class="block text-[10px] font-mono text-[#71717A]">BALANCE DUE</span>
+                                <span class="font-display font-extrabold text-base text-[#F4F4F5]">₹${Number(h.balanceDue || 0).toLocaleString('en-IN')}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="loadHistoryEntry('${h.id}')" class="px-3 py-1.5 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white text-xs font-bold transition">
+                                    Open
+                                </button>
+                                <button type="button" onclick="deleteHistoryEntry('${h.id}')" class="px-2.5 py-1.5 rounded-xl bg-studioElevated hover:bg-red-500/20 text-[#A1A1AA] hover:text-red-300 text-xs transition">
+                                    Del
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function loadHistoryEntry(id) {
+                const entry = appState.history.find((h) => h.id === id);
+                if (!entry) return;
+                appState.items = JSON.parse(JSON.stringify(entry.items));
+                document.getElementById('input-invoice-no').value = entry.invoiceNo;
+                document.getElementById('input-client-name').value = entry.clientName;
+                document.getElementById('input-client-brand').value = entry.clientBrand;
+                document.getElementById('input-payment-status').value = entry.status || 'UNPAID';
+                document.getElementById('input-advance-paid').value = entry.advancePaid || 0;
+
+                switchTopMode(entry.mode === 'ratecard' ? 'ratecard' : 'invoice');
+                showToast(`Loaded ${entry.invoiceNo} into editor.`, 'success');
+            }
+
+            function deleteHistoryEntry(id) {
+                appState.history = appState.history.filter((h) => h.id !== id);
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(appState.history));
+                renderHistoryList();
+            }
+
+            function clearAllHistory() {
+                appState.history = [];
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify([]));
+                renderHistoryList();
+                showToast('RenderBill history cleared.', 'info');
+            }
+
+            // =========================================================================
+            // ADMIN PANEL, PIN GATE & CREATOR SECTION SYNC
+            // =========================================================================
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+                    e.preventDefault();
+                    openAdminGate();
+                } else if (e.ctrlKey && e.shiftKey && (e.key === 'E' || e.key === 'e')) {
+                    e.preventDefault();
+                    closeAdminDashboard();
+                    closeAdminPinModal();
+                }
+            });
+
+            function handleFooterSecretTap() {
+                appState.secretTapCount += 1;
+                clearTimeout(appState.secretTapTimer);
+                if (appState.secretTapCount >= 5) {
+                    appState.secretTapCount = 0;
+                    openAdminGate();
+                    return;
+                }
+                appState.secretTapTimer = setTimeout(() => {
+                    appState.secretTapCount = 0;
+                }, 1500);
+            }
+
+            function openAdminGate() {
+                document.getElementById('admin-pin-input').value = '';
+                document.getElementById('admin-pin-error').classList.add('hidden');
+                document.getElementById('admin-pin-modal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('admin-pin-input').focus(), 80);
+            }
+
+            function closeAdminPinModal() {
+                document.getElementById('admin-pin-modal').classList.add('hidden');
+            }
+
+            function submitAdminPin(e) {
+                e.preventDefault();
+                const entered = document.getElementById('admin-pin-input').value.trim();
+                const validPin = appState.admin.pin || '2026';
+                if (entered === validPin) {
+                    closeAdminPinModal();
+                    openAdminDashboard();
+                } else {
+                    document.getElementById('admin-pin-error').classList.remove('hidden');
+                }
+            }
+
+            function openAdminDashboard() {
+                const a = appState.admin;
+                document.getElementById('adm-banner-enabled').checked = Boolean(a.bannerEnabled);
+                document.getElementById('adm-banner-text').value = a.bannerText || '';
+                document.getElementById('adm-banner-link').value = a.bannerLink || '';
+
+                document.getElementById('adm-creator-name').value = a.creatorName || 'MHD IRFAN';
+                document.getElementById('adm-creator-handle').value = a.creatorHandle || '@raw.cutting';
+                document.getElementById('adm-creator-role').value = a.creatorRole || '';
+                document.getElementById('adm-creator-bio').value = a.creatorBio || '';
+                document.getElementById('adm-creator-ig-url').value = a.creatorIgUrl || '';
+                document.getElementById('adm-creator-behance-url').value = a.creatorBehanceUrl || '';
+                document.getElementById('adm-creator-hire-url').value = a.creatorHireUrl || '';
+                document.getElementById('adm-security-pin').value = a.pin || '2026';
+
+                renderAdminPresetsEditor();
+                document.getElementById('admin-dashboard-modal').classList.remove('hidden');
+            }
+
+            function closeAdminDashboard() {
+                document.getElementById('admin-dashboard-modal').classList.add('hidden');
+            }
+
+            function renderAdminPresetsEditor() {
+                const container = document.getElementById('adm-presets-list');
+                const presets = appState.admin.presets || [];
+                container.innerHTML = presets.map((p, idx) => `
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-studioElevated p-2.5 rounded-xl border border-studioBorder items-center">
+                        <input type="text" data-preset-idx="${idx}" data-preset-field="label" value="${escapeAttr(p.label)}" placeholder="Package Name" class="sm:col-span-4 bg-studioBlack border border-studioBorder rounded-lg px-2.5 py-1.5 text-xs text-[#F4F4F5] outline-none">
+                        <input type="text" data-preset-idx="${idx}" data-preset-field="desc" value="${escapeAttr(p.desc || '')}" placeholder="Description" class="sm:col-span-4 bg-studioBlack border border-studioBorder rounded-lg px-2.5 py-1.5 text-xs text-[#A1A1AA] outline-none">
+                        <input type="number" data-preset-idx="${idx}" data-preset-field="rate" value="${Number(p.rate) || 0}" placeholder="Rate" class="sm:col-span-2 bg-studioBlack border border-studioBorder rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#22D3EE] outline-none">
+                        <div class="sm:col-span-2 flex items-center gap-1.5">
+                            <input type="text" data-preset-idx="${idx}" data-preset-field="turnaround" value="${escapeAttr(p.turnaround || '48 Hrs')}" placeholder="ETA" class="w-full bg-studioBlack border border-studioBorder rounded-lg px-2 py-1.5 text-xs font-mono text-[#F4F4F5] outline-none">
+                            <button type="button" onclick="deleteAdminPresetRow(${idx})" class="p-1.5 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 text-xs font-bold">✕</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            function addAdminPresetRow() {
+                appState.admin.presets.push({
+                    id: 'p-' + Date.now(),
+                    label: 'New Edit Package',
+                    desc: 'Custom edit scope',
+                    rate: 2000,
+                    turnaround: '48 Hrs'
+                });
+                renderAdminPresetsEditor();
+            }
+
+            function deleteAdminPresetRow(index) {
+                appState.admin.presets.splice(index, 1);
+                renderAdminPresetsEditor();
+            }
+
+            function saveAdminSettings() {
+                // Collect updated presets from inputs
+                const presetInputs = document.querySelectorAll('[data-preset-idx]');
+                presetInputs.forEach((inp) => {
+                    const idx = Number(inp.getAttribute('data-preset-idx'));
+                    const field = inp.getAttribute('data-preset-field');
+                    if (appState.admin.presets[idx]) {
+                        appState.admin.presets[idx][field] = field === 'rate' ? (Number(inp.value) || 0) : inp.value;
+                    }
+                });
+
+                appState.admin.bannerEnabled = document.getElementById('adm-banner-enabled').checked;
+                appState.admin.bannerText = document.getElementById('adm-banner-text').value;
+                appState.admin.bannerLink = document.getElementById('adm-banner-link').value;
+
+                appState.admin.creatorName = document.getElementById('adm-creator-name').value || 'MHD IRFAN';
+                appState.admin.creatorHandle = document.getElementById('adm-creator-handle').value || '@raw.cutting';
+                appState.admin.creatorRole = document.getElementById('adm-creator-role').value;
+                appState.admin.creatorBio = document.getElementById('adm-creator-bio').value;
+                appState.admin.creatorIgUrl = document.getElementById('adm-creator-ig-url').value;
+                appState.admin.creatorBehanceUrl = document.getElementById('adm-creator-behance-url').value;
+                appState.admin.creatorHireUrl = document.getElementById('adm-creator-hire-url').value;
+
+                const newPin = document.getElementById('adm-security-pin').value.trim();
+                if (newPin.length >= 4) {
+                    appState.admin.pin = newPin;
+                }
+
+                localStorage.setItem(STORAGE_KEYS.ADMIN, JSON.stringify(appState.admin));
+                applyAdminConfigToUI();
+                renderPresetChips();
+                renderPreview();
+                closeAdminDashboard();
+                showToast('RenderBill Admin settings published!', 'success');
+            }
+
+            function applyAdminConfigToUI() {
+                const a = appState.admin;
+                // Banner
+                const bar = document.getElementById('global-announcement-bar');
+                bar.classList.toggle('hidden', !a.bannerEnabled);
+                document.getElementById('announcement-bar-text').textContent = a.bannerText || '';
+                document.getElementById('announcement-bar-link').href = a.bannerLink || '#';
+
+                // Creator Section
+                document.getElementById('creator-badge-initials').textContent = getInitials(a.creatorName);
+                document.getElementById('creator-section-heading').textContent = `Created by ${a.creatorName}`;
+                document.getElementById('creator-section-role').textContent = a.creatorRole;
+                document.getElementById('creator-section-bio').textContent = a.creatorBio;
+                document.getElementById('creator-ig-label').textContent = a.creatorHandle;
+                document.getElementById('creator-btn-instagram').href = a.creatorIgUrl || '#';
+                document.getElementById('creator-btn-behance').href = a.creatorBehanceUrl || '#';
+                document.getElementById('creator-btn-hire').href = a.creatorHireUrl || '#';
+
+                // Footer
+                document.getElementById('footer-credit-text').innerHTML = `Crafted by <strong class="text-[#F4F4F5]">${escapeHTML(a.creatorName)}</strong> • <span class="text-[#22D3EE] font-mono">${escapeHTML(a.creatorHandle)}</span>`;
+            }
+
+            function dismissAnnouncementTemporarily() {
+                document.getElementById('global-announcement-bar').classList.add('hidden');
+            }
+
+            // =========================================================================
+            // UTILITIES & TOASTS
+            // =========================================================================
+            function formatReadableDate(isoStr) {
+                if (!isoStr) return '—';
+                const d = new Date(isoStr + 'T00:00:00');
+                if (isNaN(d.getTime())) return isoStr;
+                return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+
+            function escapeHTML(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function escapeAttr(str) {
+                return escapeHTML(str).replace(/'/g, '&#39;');
+            }
+
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const borderClass = type === 'success'
+                    ? 'border-emerald-500/40 text-emerald-200'
+                    : type === 'error'
+                        ? 'border-red-500/40 text-red-200'
+                        : 'border-[#7C3AED]/40 text-[#F4F4F5]';
+
+                toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl bg-[#18181D] border ${borderClass} shadow-xl text-xs font-semibold flex items-center gap-2 transition-all`;
+                toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : type === 'error' ? 'bg-red-400' : 'bg-[#22D3EE]'}"></span><span>${escapeHTML(message)}</span>`;
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    setTimeout(() => toast.remove(), 250);
+                }, 2600);
+            }
+        </script>
+</body>
+</html>
